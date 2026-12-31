@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://ghostgrid.ghostgrid-site.workers.dev"><b>Website</b></a> ·
-  <a href="https://ghostgrid.ghostgrid-site.workers.dev/dl/ghostgrid-1.0.0-1-any.pkg.tar.zst"><b>Download for Arch Linux</b></a> ·
+  <a href="https://github.com/metalmike17/Ghostgrid/releases/latest"><b>Download for Arch Linux</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="https://ko-fi.com/metalmike17"><b>Support</b></a>
