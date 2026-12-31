@@ -11,9 +11,9 @@ optdepends=('ollama-cuda: local vision LLM engine on NVIDIA GPUs (Qwen2.5-VL)'
             'nvidia-utils: GPU acceleration for GeoCLIP / StreetCLIP / OCR')
 options=('!strip' '!debug')
 source=("$pkgname-$pkgver.tar.gz" 'ghostgrid.sh' 'ghostgrid-setup.sh' 'ghostgrid.desktop')
-sha256sums=('46760c793865308ceb0847e0b90de85ce5eff2c0b47dfd93fb2ed2e3b03d8a7c'
-            '555607d21ffbd725d7d249d61209f37a409b5b9a2ba2e50d9134352617016081'
-            '66fa0561d62445d9a402902eacb67dcee945f8bfe9efcfbb342396c9579f3735'
+sha256sums=('4a66bcdbc3409a175ef26faa34acc7e3e57465380357ee99736b943108cbb0d6'
+            '90ffa58971a57c710c93907ef725f0e97d5fface8af9c4821c5169169f9e1ce3'
+            'cd0daa4fd0db06d308588ad6e6d2e6a2148db70e738713fa2233ddcb9ac91ed5'
             '80610ad819282aa2043e4b9925a7ce713c251097606031b6fe53f00576ae14e7')
 install=ghostgrid.install
 
