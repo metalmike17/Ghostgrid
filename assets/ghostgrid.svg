@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="ghost" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00f0ff"/><stop offset="0.55" stop-color="#7f8cff"/><stop offset="1" stop-color="#ff2bd6"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.8">
+      <stop offset="0" stop-color="#0d2236"/><stop offset="0.6" stop-color="#060b14"/><stop offset="1" stop-color="#020307"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff2bd6" stop-opacity="0"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0.85"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <clipPath id="tile"><rect x="10" y="10" width="236" height="236" rx="46"/></clipPath>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="46" fill="url(#bg)"/>
+  <g clip-path="url(#tile)">
+    <!-- perspective grid floor -->
+    <g stroke="url(#fade)" stroke-width="2.2" fill="none" filter="url(#soft)">
+      <path d="M-40 176H296M-40 186H296M-40 200H296M-40 220H296M-40 248H296"/>
+      <path d="M128 168L128 260M128 168L80 260M128 168L32 260M128 168L-16 260M128 168L-64 260M128 168L176 260M128 168L224 260M128 168L272 260M128 168L320 260"/>
+    </g>
+    <g stroke="url(#fade)" stroke-width="1.2" fill="none">
+      <path d="M-40 176H296M-40 186H296M-40 200H296M-40 220H296M-40 248H296"/>
+      <path d="M128 168L128 260M128 168L80 260M128 168L32 260M128 168L-16 260M128 168L-64 260M128 168L176 260M128 168L224 260M128 168L272 260M128 168L320 260"/>
+    </g>
+    <!-- horizon glow -->
+    <rect x="10" y="166" width="236" height="3" fill="#00f0ff" opacity="0.35" filter="url(#soft)"/>
+  </g>
+  <!-- targeting reticle -->
+  <g stroke="#00f0ff" stroke-opacity="0.7" fill="none" stroke-width="2">
+    <circle cx="128" cy="128" r="84" stroke-dasharray="10 7"/>
+    <path d="M128 30V52M128 204V226M30 128H52M204 128H226" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- wraith -->
+  <g filter="url(#glow)">
+    <path d="M90 118C90 90 106 70 128 70C150 70 166 90 166 118C166 146 160 160 172 180C158 178 150 172 144 186C138 176 132 174 126 190C120 176 112 176 102 186C104 170 98 164 84 172C92 156 90 140 90 118Z" fill="url(#ghost)"/>
+  </g>
+  <path d="M100 112L122 119L120 127L100 122Z" fill="#03050a"/>
+  <path d="M156 112L134 119L136 127L156 122Z" fill="#03050a"/>
+  <path d="M104 115L119 120L118 124L104 120Z" fill="#e8ffff"/>
+  <path d="M152 115L137 120L138 124L152 120Z" fill="#e8ffff"/>
+  <rect x="80" y="142" width="96" height="2" fill="#ffffff" opacity="0.5"/>
+  <rect x="10" y="10" width="236" height="236" rx="46" fill="none" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="3"/>
+</svg>

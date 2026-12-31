@@ -1,0 +1,7 @@
+post_install() {
+  echo ":: GHOSTGRID installed. Launch it from your app menu or run 'ghostgrid'."
+  echo ":: The first launch builds the AI engine in ~/.local/share/ghostgrid (one-time, ~8 GB)."
+}
+post_upgrade() {
+  echo ":: GHOSTGRID upgraded. New libraries (if any) install on next launch."
+}

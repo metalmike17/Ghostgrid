@@ -1,0 +1,32 @@
+# Maintainer: GHOSTGRID local build
+pkgname=ghostgrid
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Offline image geolocation & OSINT terminal (GeoCLIP, StreetCLIP, vision LLM, ExifTool) with a cyberpunk UI"
+arch=('any')
+license=('LicenseRef-custom')
+depends=('bash' 'uv' 'perl-image-exiftool' 'ffmpeg' 'xdg-utils' 'libnotify' 'curl' 'hicolor-icon-theme')
+optdepends=('ollama-cuda: local vision LLM engine on NVIDIA GPUs (Qwen2.5-VL)'
+            'ollama: local vision LLM engine (CPU)'
+            'nvidia-utils: GPU acceleration for GeoCLIP / StreetCLIP / OCR')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.tar.gz" 'ghostgrid.sh' 'ghostgrid-setup.sh' 'ghostgrid.desktop')
+sha256sums=('46760c793865308ceb0847e0b90de85ce5eff2c0b47dfd93fb2ed2e3b03d8a7c'
+            '555607d21ffbd725d7d249d61209f37a409b5b9a2ba2e50d9134352617016081'
+            '66fa0561d62445d9a402902eacb67dcee945f8bfe9efcfbb342396c9579f3735'
+            '80610ad819282aa2043e4b9925a7ce713c251097606031b6fe53f00576ae14e7')
+install=ghostgrid.install
+
+package() {
+  install -d "$pkgdir/opt/$pkgname"
+  cp -r --no-preserve=ownership "$srcdir/$pkgname-$pkgver/." "$pkgdir/opt/$pkgname/"
+  find "$pkgdir/opt/$pkgname" -type d -exec chmod 755 {} +
+  find "$pkgdir/opt/$pkgname" -type f -exec chmod 644 {} +
+  install -Dm755 "$srcdir/ghostgrid-setup.sh" "$pkgdir/opt/$pkgname/setup.sh"
+  install -Dm755 "$srcdir/ghostgrid.sh" "$pkgdir/usr/bin/ghostgrid"
+  install -Dm644 "$srcdir/ghostgrid.desktop" "$pkgdir/usr/share/applications/ghostgrid.desktop"
+  install -Dm644 "$srcdir/$pkgname-$pkgver/assets/ghostgrid.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/ghostgrid.svg"
+  for s in 16 32 48 64 128 256 512; do
+    install -Dm644 "$srcdir/$pkgname-$pkgver/assets/ghostgrid-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/ghostgrid.png"
+  done
+}

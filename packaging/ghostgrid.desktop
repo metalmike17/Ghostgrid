@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=GHOSTGRID
+GenericName=Image Geolocation & OSINT
+Comment=Offline image geolocation & OSINT terminal
+Exec=ghostgrid
+Icon=ghostgrid
+Terminal=false
+StartupWMClass=ghostgrid
+StartupNotify=true
+Categories=Utility;Network;Graphics;
+Keywords=geolocation;osint;exif;geoclip;map;photo;
+Actions=browser;setup;
+
+[Desktop Action browser]
+Name=Open in Web Browser
+Exec=ghostgrid --browser
+
+[Desktop Action setup]
+Name=Repair / Update AI Engine
+Exec=ghostgrid --setup
+Terminal=true

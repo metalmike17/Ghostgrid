@@ -1,0 +1,50 @@
+/* DUEL tab */
+.du-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.du-modes .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 6px; margin: 0; }
+.du-modes .btn span { font-size: 11px; opacity: .8; }
+#du-home-hits .btn { margin: 0 6px 6px 0; }
+#du-msg { color: var(--bad); }
+
+.du-bar { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; font-size: 14px; }
+.du-bar b { font-size: 18px; }
+.du-you { color: var(--accent); } .du-ai { color: var(--accent2); }
+.du-time { flex: 1; height: 6px; background: #000; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.du-time i { display: block; height: 100%; width: 100%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.du-time.low i { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+#du-clock { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+.du-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+#du-view, #du-map { height: clamp(300px, calc(100vh - 330px), 760px); background: #000; }
+.revealed #du-view, .revealed #du-map { height: clamp(240px, calc(100vh - 560px), 760px); }
+#du-play a { color: var(--accent); }
+#du-view { position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+#du-view:active { cursor: grabbing; }
+#du-img { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+#du-wait { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; background: #000; }
+#du-map { cursor: crosshair; z-index: 0; }
+#du-lock { width: 100%; margin-top: 10px; padding: 10px; }
+.du-photo { padding-bottom: 14px; }
+@media (max-width: 900px) { .du-grid { grid-template-columns: 1fr; } #du-view, #du-map { height: 42vh; } }
+
+.du-pin { display: grid; place-items: center; font: 700 11px var(--font); color: #000; border-radius: 50% 50% 50% 0; transform-origin: center; }
+.du-pin span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; rotate: -45deg; }
+.du-pin span b { rotate: 45deg; }
+.du-pin.you span { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.du-pin.ai span { background: var(--accent2); box-shadow: 0 0 14px var(--accent2); }
+.du-pin.truth span { background: var(--ok); box-shadow: 0 0 18px var(--ok); }
+.du-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: du-draw .9s ease-out forwards; }
+@keyframes du-draw { to { stroke-dashoffset: 0 } }
+
+#du-res { margin-top: 16px; }
+.du-head { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+.du-head.you { color: var(--accent); text-shadow: 0 0 14px var(--accent); }
+.du-head.ai { color: var(--accent2); text-shadow: 0 0 14px var(--accent2); }
+.du-cols { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 20px; margin: 12px 0; }
+.du-cols h4 { margin: 0 0 4px; font-size: 12px; }
+.du-cols .big { font-size: 20px; font-weight: 700; }
+.du-clues { white-space: pre-wrap; max-height: 190px; overflow-y: auto; }
+.du-tbl { border-collapse: collapse; margin-bottom: 12px; }
+.du-tbl th, .du-tbl td { text-align: left; padding: 4px 22px 4px 0; font-variant-numeric: tabular-nums; }
+.du-tbl th { color: var(--muted); font-weight: 400; }
+@media (max-width: 900px) { .du-cols { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .du-line { animation: none; stroke-dashoffset: 0; } }

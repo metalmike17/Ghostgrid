@@ -1,0 +1,42 @@
+/* Loaded only on a paired phone (see server.index). The desktop page never gets this file. */
+html.phone body { font-size: 15px; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+html.phone .crt { animation: none; }
+html.phone header { padding: 12px 14px 6px; gap: 4px 12px; align-items: center; }
+html.phone .logo { font-size: 24px; letter-spacing: 4px; }
+html.phone .sub, html.phone #hud-clock, html.phone #hud-gpu { display: none; }
+html.phone .hud { font-size: 11px; gap: 10px; }
+
+html.phone nav { position: sticky; top: 0; z-index: 1500; background: var(--bg); padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
+html.phone nav::-webkit-scrollbar { display: none; }
+html.phone .tab { flex: none; min-height: 48px; padding: 8px 14px; letter-spacing: 1px; }
+html.phone main { padding: 12px 10px calc(40px + env(safe-area-inset-bottom)); }
+
+/* one column everywhere, and nothing may push the page sideways */
+html.phone .grid, html.phone .grid.three, html.phone .results, html.phone .verdict, html.phone .sun-form,
+html.phone .zm-grid, html.phone .fx-grid, html.phone .ig-lb-grid, html.phone .du-grid, html.phone .du-cols { grid-template-columns: minmax(0, 1fr); }
+html.phone .results .span2 { grid-column: auto; }
+html.phone .box, html.phone .col, html.phone .panel { min-width: 0; max-width: 100%; }
+html.phone .box-title { flex-wrap: wrap; }
+html.phone pre, html.phone table { max-width: 100%; overflow-x: auto; }
+html.phone table { display: block; }
+html.phone img, html.phone canvas { max-width: 100%; }
+html.phone p, html.phone li, html.phone .muted { overflow-wrap: anywhere; }
+
+/* touch targets; 16px inputs stop Chrome zooming in on focus */
+html.phone .btn, html.phone .chip { min-height: 44px; }
+html.phone .input, html.phone input:not([type=checkbox]):not([type=range]), html.phone select, html.phone textarea { font-size: 16px; min-height: 44px; max-width: 100%; }
+html.phone input[type=checkbox] { width: 22px; height: 22px; }
+html.phone input[type=range] { min-height: 36px; }
+html.phone .chk { min-height: 44px; display: flex; align-items: center; gap: 8px; }
+html.phone #map, html.phone #cd-map { height: 56vh; }
+
+/* titles and legends wrap instead of overlapping the controls below or widening the page */
+html.phone .box { padding-top: 10px; }
+html.phone .box-title { position: static; line-height: 1.5; margin-bottom: 8px; }
+html.phone .legend { flex-wrap: wrap; max-width: 100%; margin-left: 0; white-space: normal; }
+html.phone a:not(.btn) { color: var(--accent); }
+html.phone .ph-lock { color: #ffe600; margin: 0 0 12px; }
+
+html.phone .pc-only { display: none !important; }
+.ph-shoot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ph-shoot .btn { min-height: 56px; }

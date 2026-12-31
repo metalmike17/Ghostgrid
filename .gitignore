@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+packaging/*.tar.gz
+packaging/*.pkg.tar.*
+packaging/src/
+packaging/pkg/
+# personal / local-only
+results/
+# temporary Cash Drop tab (local use only; not part of GHOSTGRID)
+cashdrop_tab.py
+static/cashdrop.js
+static/cashdrop.css

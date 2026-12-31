@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHOSTGRID // geolocation terminal</title>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/duel.css">
+<script>window.GG_TOKEN = "__GG_TOKEN__";</script>
+</head>
+<body class="accent-cyan scanlines glitch">
+<div id="boot" class="hidden"><div class="boot-inner"><pre id="boot-logo" aria-label="GHOSTGRID"></pre><div id="boot-tag"></div><pre id="boot-txt"></pre><div class="boot-bar"><i id="boot-prog"></i></div><div class="boot-skip">click or press any key to skip</div></div></div>
+<div class="crt"></div>
+
+<header>
+  <div class="logo" data-text="GHOSTGRID">GHOSTGRID</div>
+  <div class="sub">// offline geolocation &amp; osint terminal v1.1</div>
+  <div class="hud" id="hud">
+    <span id="hud-gpu">GPU: --</span>
+    <span id="hud-vram">VRAM: --</span>
+    <span id="hud-ollama">OLLAMA: --</span>
+    <span id="hud-clock">--:--:--</span>
+  </div>
+  <a href="https://ko-fi.com/metalmike17" class="tip-link" title="Support GHOSTGRID development">&#9749; SUPPORT</a>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="scan">&gt; SCAN</button>
+  <button class="tab" data-tab="cases">&gt; CASES</button>
+  <button class="tab" data-tab="duel">&gt; DUEL</button>
+  <button class="tab" data-tab="sun">&gt; SUN &amp; WEATHER</button>
+  <button class="tab" data-tab="osint">&gt; OSINT</button>
+  <button class="tab" data-tab="insta">&gt; INSTAGRAM</button>
+  <button class="tab" data-tab="settings">&gt; SETTINGS</button>
+  <button class="tab" data-tab="about">&gt; README</button>
+</nav>
+
+<div id="zoom-modal" class="modal hidden">
+  <div class="modal-box box">
+    <div class="box-title">ZOOM &amp; ENHANCE // <span id="zm-title"></span></div>
+    <div class="zm-grid">
+      <div class="zm-view"><canvas id="zm-canvas"></canvas><div class="zm-scan"></div></div>
+      <div class="zm-ctl">
+        <label>Upscale <span id="zm-zoom-v"></span><input type="range" min="1" max="4" step="0.5" data-e="zoom"></label>
+        <label>Contrast <span id="zm-contrast-v"></span><input type="range" min="0.5" max="2.5" step="0.05" data-e="contrast"></label>
+        <label>Brightness <span id="zm-brightness-v"></span><input type="range" min="0.5" max="2" step="0.05" data-e="brightness"></label>
+        <label>Sharpen <span id="zm-sharpen-v"></span><input type="range" min="0" max="3" step="0.25" data-e="sharpen"></label>
+        <label class="chk"><input type="checkbox" data-e="gray"> Grayscale (often helps OCR)</label>
+        <label class="chk"><input type="checkbox" data-e="invert"> Invert (light text on dark)</label>
+        <div class="muted small" id="zm-size"></div>
+        <div class="row">
+          <button class="btn" id="zm-enhance">⚡ AUTO-ENHANCE</button>
+          <button class="btn" id="zm-reset">RESET</button>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="zm-scan">▶ SCAN REGION</button>
+          <button class="btn" id="zm-close">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cmp-modal" class="modal hidden">
+  <div class="modal-box box cmp-box">
+    <div class="box-title">COMPARE // VERIFY CANDIDATE <span class="muted" id="cmp-title"></span></div>
+    <div class="row">
+      <span class="seg" id="cmp-mode"><button class="btn small on" data-m="side">SIDE BY SIDE</button><button class="btn small" data-m="swipe">⇹ SWIPE</button><button class="btn small" data-m="overlay">◐ OVERLAY</button></span>
+      <label class="inline small hidden" id="cmp-op-l">opacity <input type="range" id="cmp-op" min="0" max="100" value="50"></label>
+      <button class="btn small" id="cmp-reset" title="reset zoom &amp; position">⟲ RESET VIEW</button>
+      <span class="muted small">wheel = zoom · drag = move · swipe/overlay: line your photo up over the reference</span>
+      <span style="flex:1"></span>
+      <a class="btn small" id="cmp-gsv" target="_blank" rel="noopener">GOOGLE STREET VIEW ↗</a>
+      <a class="btn small" id="cmp-ext" target="_blank" rel="noopener">OPEN SOURCE ↗</a>
+    </div>
+    <div class="cmp-stage side" id="cmp-stage">
+      <div class="cmp-pane" id="cmp-ref"><div class="cmp-lbl" id="cmp-ref-lbl">REFERENCE</div><img id="cmp-ref-img" alt="" draggable="false"><div id="cmp-sat" class="hidden"></div></div>
+      <div class="cmp-pane" id="cmp-you"><div class="cmp-lbl">YOUR PHOTO <span id="cmp-you-lbl"></span></div><img id="cmp-you-img" alt="" draggable="false"></div>
+      <div class="cmp-handle hidden" id="cmp-handle"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted small" id="cmp-src-info"></span>
+    </div>
+    <div class="cmp-strip" id="cmp-strip"></div>
+    <div class="row">
+      <input class="input" id="cmp-note" placeholder="what matches / doesn't (optional, saved with the verdict)" style="flex:1;min-width:200px">
+      <button class="btn small ok" data-v="match">✓ MATCH</button>
+      <button class="btn small" data-v="unsure">? UNSURE</button>
+      <button class="btn small danger" data-v="nomatch">✗ NO MATCH</button>
+      <button class="btn" id="cmp-close">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<div id="tl-modal" class="modal hidden">
+  <div class="modal-box box tl-box">
+    <div class="box-title">CASE TIMELINE <span class="muted small">every timestamp, in order</span></div>
+    <div id="tl-flags"></div>
+    <div id="tl-body"></div>
+    <div class="row"><button class="btn" id="tl-close">CLOSE</button></div>
+  </div>
+</div>
+
+<div id="sw-modal" class="modal hidden">
+  <div class="modal-box box vid-box">
+    <div class="box-title">METADATA SWEEP <span class="muted" id="sw-title"></span></div>
+    <div class="row">
+      <input class="input" id="sw-q" placeholder="filter… (filename, device, place, software, serial)" style="flex:1;min-width:220px">
+      <label class="chk small" style="margin:0"><input type="checkbox" id="sw-gps"> GPS only</label>
+      <button class="btn small" id="sw-pin">◉ PIN ALL ON MAP</button>
+      <button class="btn small" id="sw-csv">⬇ CSV</button>
+      <button class="btn small" id="sw-csvall" title="one line per tag: file, group:tag, value">⬇ CSV (ALL TAGS)</button>
+      <button class="btn small" id="sw-txt">⬇ TXT</button>
+      <button class="btn small" id="sw-json">⬇ JSON</button>
+      <button class="btn" id="sw-close">CLOSE</button>
+    </div>
+    <div id="sw-stats" class="vid-meta muted small" style="margin-top:6px"></div>
+    <div class="sw-wrap"><table class="sw-tbl"><thead><tr><th>FILE</th><th>FLAGS</th><th>GPS</th><th>TAKEN</th><th>DEVICE</th><th>SOFTWARE</th><th>IPTC PLACE</th><th>SERIAL / OWNER</th><th>TAGS</th></tr></thead><tbody id="sw-body"></tbody></table></div>
+    <div id="sw-detail" class="extbl hidden" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="vid-modal" class="modal hidden">
+  <div class="modal-box box vid-box">
+    <div class="box-title">VIDEO // FRAME PICKER <span class="muted" id="vid-title"></span></div>
+    <div id="vid-meta" class="vid-meta muted small"></div>
+    <div class="row" style="margin-top:6px">
+      <label class="inline">auto-pick <input type="number" id="vid-k" class="input" value="8" min="1" max="60" style="width:64px"> frames</label>
+      <button class="btn small" id="vid-auto">⚡ AUTO-PICK</button>
+      <button class="btn small" id="vid-all">ALL</button>
+      <button class="btn small" id="vid-none">NONE</button>
+      <span class="muted small" id="vid-count"></span>
+    </div>
+    <div id="vid-grid" class="vid-grid"></div>
+    <div class="row">
+      <label class="chk small" style="margin:0"><input type="checkbox" id="vid-replace"> replace current batch (otherwise frames are added)</label>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="vid-add">⊕ ADD FRAMES TO BATCH</button>
+      <button class="btn" id="vid-close">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- ============================== SCAN ============================== -->
+  <section id="tab-scan" class="panel active">
+    <div class="grid">
+      <div class="col">
+        <div class="box case-box">
+          <div class="box-title">CASE FILE <span class="muted small" id="case-state">not saved</span></div>
+          <div class="row">
+            <input class="input" id="case-title" placeholder="case title… e.g. Beach photo from tip #42" style="flex:1;min-width:160px">
+            <button class="btn small primary" id="case-save">💾 SAVE</button>
+            <button class="btn small" id="case-report">📄 REPORT</button>
+            <button class="btn small" id="case-tl" title="every timestamp in this case, in order, with clashes flagged">⏱ TIMELINE</button>
+            <button class="btn small" id="case-new" title="start a fresh case (current one stays saved)">＋ NEW</button>
+          </div>
+          <details id="case-more"><summary>NOTES &amp; MAP MARKERS <span class="muted small" id="case-more-n"></span></summary>
+            <textarea class="input" id="case-notes" rows="4" placeholder="analyst notes: leads, reasoning, what was ruled out…"></textarea>
+            <div class="row"><button class="btn small" id="case-mark">📍 DROP MARKER</button><span class="muted small">click the map to place a labelled marker</span></div>
+            <div id="case-markers" class="small"></div>
+          </details>
+        </div>
+        <div class="box" id="drop">
+          <div class="box-title">TARGET IMAGE</div>
+          <div id="drop-inner">
+            <div class="drop-hint">[ DROP IMAGES HERE ]<br><small>images or a video · click to browse · paste with Ctrl+V</small></div>
+            <div class="pv"><img id="preview" alt=""><svg id="ocr-svg" preserveAspectRatio="none"></svg><svg id="crop-svg" preserveAspectRatio="none"></svg></div>
+          </div>
+          <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+        </div>
+
+        <div class="box hidden" id="batch-box">
+          <div class="box-title">BATCH <span class="muted" id="batch-info"></span></div>
+          <div id="batch-strip" class="batch-strip"></div>
+          <div class="row">
+            <button class="btn small" id="batch-add">+ ADD IMAGES</button>
+            <button class="btn small danger" id="batch-clear">CLEAR ALL</button>
+            <span class="muted small">click a thumbnail to view its results · all images feed one consensus</span>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">REGIONS // ZOOM &amp; ENHANCE</div>
+          <div class="row" style="margin-top:0">
+            <button class="btn small" id="crop-mode">▭ SELECT REGION</button>
+            <button class="btn small" id="crop-scan-all" disabled>▶ SCAN ALL REGIONS</button>
+            <span class="muted small" id="crop-hint">drag a box around a sign, building or detail</span>
+          </div>
+          <div id="regions"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">ENGINES</div>
+          <label class="chk"><input type="checkbox" id="en-exif" checked> EXIF // deep metadata (ExifTool)</label>
+          <label class="chk"><input type="checkbox" id="en-ocr" checked> OCR // signs, text, phone, domains</label>
+          <label class="chk"><input type="checkbox" id="en-geoclip" checked> GEOCLIP // coordinate regression</label>
+          <label class="chk"><input type="checkbox" id="en-streetclip" checked> STREETCLIP // country → city</label>
+          <label class="chk"><input type="checkbox" id="en-vlm" checked> VISION-LLM // clue reasoning</label>
+          <label class="chk cloud" id="lbl-geoseer" title="Add a GeoSeer key in SETTINGS → API KEYS"><input type="checkbox" id="en-geoseer"> GEOSEER // <span class="tag">CLOUD · UPLOADS IMAGE</span></label>
+          <div class="row">
+            <button class="btn primary" id="run">▶ EXECUTE SCAN</button>
+            <button class="btn" id="unload" title="Free GPU memory">⏏ UNLOAD</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">METADATA TOOLS // EXIFTOOL</div>
+          <div class="row">
+            <button class="btn small" id="mt-sweep-dir">📁 SWEEP FOLDER</button>
+            <button class="btn small" id="mt-sweep-files">🗎 SWEEP FILES</button>
+            <button class="btn small danger" id="mt-scrub">🧽 SCRUB METADATA</button>
+          </div>
+          <div class="muted small">sweep: read every photo/video in a folder → table, map pins, CSV/TXT/JSON export · scrub: download clean copies with metadata removed (originals untouched)</div>
+          <input type="file" id="mt-dir" webkitdirectory multiple hidden>
+          <input type="file" id="mt-files" multiple hidden>
+          <input type="file" id="mt-scrub-files" multiple hidden accept="image/*,video/*,.heic,.dng,.cr2,.nef,.arw,.pdf">
+        </div>
+
+        <div class="box">
+          <div class="box-title">SYSLOG</div>
+          <pre id="log" class="term"></pre>
+        </div>
+      </div>
+
+      <div class="col wide">
+        <div class="box map-box">
+          <div class="box-title">GEO GRID <span class="legend"><i class="lg exif"></i>EXIF <i class="lg geoclip"></i>GEOCLIP <i class="lg streetclip"></i>STREETCLIP <i class="lg geoseer"></i>GEOSEER <i class="lg ocr"></i>OCR <i class="lg vlm"></i>VLM <i class="lg ring"></i>CONSENSUS</span></div>
+          <div id="map"></div>
+          <div id="map-off" class="hidden">MAP DISABLED IN SETTINGS</div>
+        </div>
+        <div class="box consensus-box" id="box-consensus">
+          <div class="box-title">CONSENSUS // FUSED VERDICT</div>
+          <div id="r-consensus" class="res muted">run a scan with 2+ engines. Agreement between engines drives the score.</div>
+        </div>
+        <div class="results">
+          <div class="box span2"><div class="box-title">EXIF // METADATA <span class="muted small" id="exif-tool-badge"></span></div><div id="r-exif" class="res muted">awaiting target…</div></div>
+          <div class="box"><div class="box-title">GEOCLIP</div><div id="r-geoclip" class="res muted">awaiting target…</div></div>
+          <div class="box"><div class="box-title">STREETCLIP</div><div id="r-streetclip" class="res muted">awaiting target…</div></div>
+          <div class="box span2"><div class="box-title">SIGNS &amp; TEXT // OCR</div><div id="r-ocr" class="res muted">awaiting target…</div></div>
+          <div class="box" id="box-geoseer"><div class="box-title">GEOSEER <span class="tag">CLOUD</span></div><div id="r-geoseer" class="res muted">off · tick the engine to use</div></div>
+          <div class="box span2" id="box-mly"><div class="box-title">STREET-LEVEL VERIFY // MAPILLARY <span class="legend"><select class="input small" id="sm-rad" title="how far from each pin to look for street photos"><option value="150">150 m</option><option value="250" selected>250 m</option><option value="500">500 m</option><option value="1000">1 km</option></select><button class="btn small" id="sm-run" title="rank every pin on the map by how much its nearby street photos look like this image">◎ STREET MATCH ALL PINS</button></span></div><div id="r-mly" class="res muted">click any result to pull real street photos near that point (needs Mapillary token)</div></div>
+          <div class="box span2"><div class="box-title">VISION-LLM ANALYSIS</div><div id="r-vlm" class="res muted pre">awaiting target…</div></div>
+          <div class="box span2" id="box-fx"><div class="box-title">FORENSICS // AUTHENTICITY <span class="legend">
+            <label class="chk small" title="also run a local AI-image classifier (Ateeqq/ai-vs-human-image-detector). Weak signal."><input type="checkbox" id="fx-ai"> AI detector <span id="fx-ai-note" class="muted"></span></label>
+            <button class="btn small" id="fx-run" title="check this image for editing, cloning and AI-generation traces (all local)">⚗ RUN FORENSICS</button></span></div>
+            <div id="r-fx" class="res muted">is this photo real? Error-level analysis, clone detection, JPEG + generator/editor traces. Press RUN.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== DUEL ============================== -->
+  <section id="tab-duel" class="panel">
+    <div id="du-setup" class="grid">
+      <div class="col">
+        <div class="box">
+          <div class="box-title">DUEL // YOU VS THE AI</div>
+          <p>Five street photos, 60 seconds each. Drop a pin where you think it was taken. The AI only gets what you get: the photo and, in LOCAL, your home area. Closest pin takes the round, most points takes the match.</p>
+          <div class="du-modes" id="du-modes">
+            <button class="btn on" data-m="easy"><b>EASY</b><span>famous cities</span></button>
+            <button class="btn" data-m="hard"><b>HARD</b><span>anywhere in the world</span></button>
+            <button class="btn" data-m="local"><b>LOCAL</b><span>within 25 km of home</span></button>
+          </div>
+          <div id="du-home" class="hidden">
+            <label>Home spot <input class="input" id="du-home-q" placeholder="type your town…" autocomplete="off"></label>
+            <div id="du-home-hits"></div>
+          </div>
+          <div class="row"><button class="btn primary" id="du-start">▶ START DUEL</button><span id="du-msg" class="small"></span></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box"><div class="box-title">RECORD</div><div id="du-stats"></div></div>
+      </div>
+    </div>
+    <div id="du-play" class="hidden">
+      <div class="du-bar">
+        <span id="du-round"></span>
+        <span class="du-you">YOU <b id="du-you">0</b></span>
+        <span class="du-ai">AI <b id="du-ai">0</b></span>
+        <div class="du-time"><i id="du-prog"></i></div>
+        <b id="du-clock"></b>
+        <button class="btn small danger" id="du-quit">QUIT</button>
+      </div>
+      <div class="du-grid">
+        <div class="box du-photo"><div class="box-title">TARGET <span class="muted small">wheel = zoom · drag = move</span></div>
+          <div id="du-view"><img id="du-img" alt="Street photo to locate" draggable="false"><div id="du-wait" class="spin">finding a photo </div></div></div>
+        <div class="box"><div class="box-title">MAP <span class="muted small" id="du-hint">click to place your pin</span></div>
+          <div id="du-map"></div>
+          <button class="btn primary" id="du-lock" disabled>⌖ LOCK PIN</button></div>
+      </div>
+      <div id="du-res" class="box hidden" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============================== SUN ============================== -->
+  <section id="tab-sun" class="panel">
+    <div class="grid">
+      <div class="col">
+        <div class="box">
+          <div class="box-title">SHADOW MEASURE</div>
+          <div class="muted small">Draw a line up a <b>vertical object</b> (pole, person, wall edge) from its base, then a line along <b>its shadow</b> from the same base. Elevation = atan(height ÷ shadow). Works best when the object and shadow are both roughly side-on to the camera.</div>
+          <div class="row">
+            <button class="btn small" id="draw-obj">│ DRAW OBJECT</button>
+            <button class="btn small" id="draw-sh">╱ DRAW SHADOW</button>
+            <button class="btn small" id="draw-clr">CLR</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="sun-canvas"></canvas><div id="sun-noimg" class="muted">load an image on the SCAN tab first</div></div>
+        </div>
+      </div>
+      <div class="col wide">
+        <div class="box">
+          <div class="box-title">PARAMETERS</div>
+          <div class="sun-form">
+            <label>Photo date &amp; time <input class="input" id="sun-time" placeholder="2024-06-21 14:30"></label>
+            <label>Clock is… <select id="sun-mode">
+              <option value="candidate">local time wherever it was taken</option>
+              <option value="utc">UTC</option>
+              <option value="offset">fixed UTC offset ↓</option></select></label>
+            <label>UTC offset (h) <input type="number" step="0.5" class="input" id="sun-offset" value="0"></label>
+            <label>Sun elevation (°) <input type="number" step="0.1" class="input" id="sun-el" placeholder="from drawing or manual"></label>
+            <label>Tolerance (±°) <input type="number" step="0.5" min="0.5" class="input" id="sun-tol" value="5"></label>
+            <label>Shadow direction (° from N, optional) <input type="number" step="1" min="0" max="360" class="input" id="sun-az" placeholder="if known from map"></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="sun-run">☀ CHECK CANDIDATES</button>
+            <span class="muted small" id="sun-hint">candidates come from your last scan · click the map below to add your own</span>
+          </div>
+        </div>
+        <div class="box map-box">
+          <div class="box-title">SOLAR GRID <span class="legend"><i class="lg okc"></i>FITS <i class="lg weak"></i>WEAK <i class="lg badc"></i>RULED OUT ☀ SUBSOLAR · band = where this sun angle is possible</span></div>
+          <div id="sun-map"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">VERDICT</div>
+          <div id="sun-res" class="res muted">run a scan, set the time, then check.</div>
+        </div>
+        <div class="box">
+          <div class="box-title">WEATHER CHECK <span class="muted small">· Open-Meteo historical weather at each candidate, at the photo time above</span></div>
+          <div class="muted small">What does the photo show? (pick any)</div>
+          <div class="chips" id="wx-obs">
+            <span class="chip wx-o" data-o="sunny">☀ sun / hard shadows</span><span class="chip wx-o" data-o="overcast">☁ overcast</span>
+            <span class="chip wx-o" data-o="rain">☂ rain falling</span><span class="chip wx-o" data-o="wet">≈ wet ground</span>
+            <span class="chip wx-o" data-o="dry">▭ dry ground</span><span class="chip wx-o" data-o="snow_falling">❄ snow falling</span>
+            <span class="chip wx-o" data-o="snow_ground">⛄ snow on ground</span><span class="chip wx-o" data-o="fog">≋ fog / mist</span>
+            <span class="chip wx-o" data-o="night">☾ night</span>
+          </div>
+          <div class="row"><button class="btn primary" id="wx-run">☁ CHECK WEATHER</button>
+            <span class="muted small">uses the same date/time, clock setting and candidates as the sun check · ~10–25 km resolution</span></div>
+          <div id="wx-res" class="res muted">set the photo time above, tick what the photo shows, then check.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== OSINT ============================== -->
+  <section id="tab-osint" class="panel">
+    <div class="grid">
+      <div class="col">
+        <div class="box">
+          <div class="box-title">ARSENAL</div>
+          <div id="tools"></div>
+        </div>
+        <p class="warn">⚠ Use these tools only on yourself, with permission, or for legitimate research. Many sites forbid automated lookups.</p>
+      </div>
+      <div class="col wide">
+        <div class="box">
+          <div class="box-title">TERMINAL <span id="term-tool" class="muted"></span></div>
+          <div class="row">
+            <span class="prompt" id="term-prompt">select a tool &gt;</span>
+            <input id="term-args" class="input grow" placeholder="arguments…" disabled>
+            <button class="btn primary" id="term-run" disabled>RUN</button>
+            <button class="btn" id="term-stop" disabled>■ STOP</button>
+            <button class="btn" id="term-clear">CLR</button>
+          </div>
+          <pre id="term" class="term big"></pre>
+        </div>
+        <div class="box adv-only hidden" id="ghunt-box">
+          <div class="box-title">GHUNT // GOOGLE ACCOUNT INTEL <span id="gh-state" class="muted small"></span></div>
+          <div id="gh-setup" class="hidden">
+            <div class="muted small">GHunt needs a logged-in Google session. <b>Use a spare Google account, not your main one</b>: GHunt stores a master token for it on this PC.<br>
+              1. Install the <a href="https://github.com/mxrch/ghunt_companion" target="_blank" rel="noopener">GHunt Companion</a> extension (Firefox / Chrome).
+              2. Log into the spare account in that browser. 3. Click the extension → <b>Copy base64</b> → paste below.</div>
+            <div class="row"><input class="input grow" id="gh-blob" type="password" autocomplete="off" placeholder="paste the GHunt Companion base64 code">
+              <button class="btn primary" id="gh-login">LOG IN</button></div>
+          </div>
+          <div id="gh-main" class="hidden">
+            <div class="row"><input class="input grow" id="gh-email" placeholder="someone@gmail.com" autocomplete="off">
+              <button class="btn primary" id="gh-run">HUNT</button><button class="btn small" id="gh-logout" title="delete GHunt's saved Google session">LOG OUT</button></div>
+          </div>
+          <div id="gh-res" class="res muted"></div>
+        </div>
+        <div class="box" id="hunter-box">
+          <div class="box-title">HUNTER.IO // COMPANY EMAIL INTEL <span class="muted small" id="hu-usage"></span></div>
+          <div class="row">
+            <span class="seg" id="hu-mode"><button class="btn small on" data-m="domain">DOMAIN SEARCH</button><button class="btn small" data-m="finder">EMAIL FINDER</button><button class="btn small" data-m="verify">VERIFY EMAIL</button></span>
+            <span style="flex:1"></span>
+            <button class="btn small" id="hu-refresh" title="refresh quota">⟳ QUOTA</button>
+          </div>
+          <div class="row hu-f" data-f="domain">
+            <input class="input" id="hu-domain" placeholder="company domain, e.g. stripe.com" style="flex:1;min-width:200px">
+            <select class="input" id="hu-type"><option value="">all addresses</option><option value="generic">generic only (info@, press@…)</option><option value="personal">personal only</option></select>
+            <select class="input" id="hu-limit"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+            <button class="btn primary" id="hu-go-domain">⌕ SEARCH</button>
+          </div>
+          <div class="row hu-f hidden" data-f="finder">
+            <input class="input" id="hu-first" placeholder="first name" style="width:150px">
+            <input class="input" id="hu-last" placeholder="last name" style="width:150px">
+            <input class="input" id="hu-fdomain" placeholder="company domain" style="flex:1;min-width:160px">
+            <button class="btn primary" id="hu-go-finder">⌕ FIND</button>
+          </div>
+          <div class="row hu-f hidden" data-f="verify">
+            <input class="input" id="hu-email" placeholder="name@company.com" style="flex:1;min-width:220px">
+            <button class="btn primary" id="hu-go-verify">✓ VERIFY</button>
+          </div>
+          <div class="muted small" style="margin-top:4px">Each lookup uses Hunter quota. Results come from Hunter's index of public web pages. For company/organisation research. Respect privacy and anti-spam laws (GDPR, CAN-SPAM).</div>
+          <div id="hu-out" class="res" style="margin-top:10px"></div>
+        </div>
+        <div class="box" id="net-box">
+          <div class="box-title">NET INTEL // IP &amp; PHONE</div>
+          <div class="row">
+            <span class="seg" id="ni-mode"><button class="btn small on" data-m="phone">PHONE NUMBER</button><button class="btn small" data-m="ip">IP ADDRESS</button></span>
+          </div>
+          <div class="row ni-f" data-f="phone">
+            <input class="input" id="ni-phone" placeholder="+44 20 7946 0958" style="flex:1;min-width:200px">
+            <input class="input" id="ni-region" placeholder="country, e.g. US" maxlength="2" style="width:150px" title="used when the number has no +country code">
+            <button class="btn primary" id="ni-go-phone">⌕ PARSE</button>
+          </div>
+          <div class="row ni-f hidden" data-f="ip">
+            <input class="input" id="ni-ip" placeholder="IPv4 or IPv6, e.g. 8.8.8.8" style="flex:1;min-width:220px">
+            <button class="btn primary" id="ni-go-ip">⌕ LOOK UP</button>
+          </div>
+          <div class="muted small ni-f" data-f="phone" style="margin-top:4px">Offline: parsed on this machine with libphonenumber. Shows country, area, carrier and line type from numbering plans. It does not locate the phone.</div>
+          <div class="muted small ni-f hidden" data-f="ip" style="margin-top:4px">Online: public addresses are sent to ipwho.is. Private addresses are answered locally. The location is the network's registered area, often a city or the ISP's hub, not a device.</div>
+          <div id="ni-out" class="res" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== INSTAGRAM ============================== -->
+  <section id="tab-insta" class="panel">
+    <div class="grid">
+      <div class="col">
+        <div class="box">
+          <div class="box-title">INSTALOADER</div>
+          <div id="ig-status" class="muted small">checking…</div>
+          <div class="row"><button class="btn small hidden" id="ig-install">INSTALL / UPDATE</button></div>
+          <label>Session (logged-in account)
+            <select id="ig-session"><option value="">anonymous (public posts, heavily rate-limited)</option></select></label>
+          <details class="small"><summary class="muted">how to log in</summary>
+            <div class="muted">Run this once in a terminal and type your password <b>there</b>. GHOSTGRID never sees it, it only loads the saved session:<br>
+            <code id="ig-login-cmd"></code><br>Use a secondary account: Instagram may lock accounts that browse automatically.</div></details>
+        </div>
+        <div class="box">
+          <div class="box-title">TARGET</div>
+          <div class="row" style="margin-top:0">
+            <span class="prompt">@</span><input id="ig-target" class="input grow" placeholder="username or profile URL">
+          </div>
+          <label>Posts per page <input type="number" id="ig-limit" class="input" value="24" min="1" max="100"></label>
+          <div class="row"><button class="btn primary" id="ig-fetch">⌕ PREVIEW PROFILE</button>
+            <button class="btn danger" id="ig-stop-fetch" disabled>■ STOP</button></div>
+        </div>
+        <div class="box hidden" id="ig-profile-box">
+          <div class="box-title">PROFILE</div>
+          <div id="ig-profile"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">DOWNLOAD</div>
+          <div class="muted small" id="ig-selcount">0 selected</div>
+          <label class="chk"><input type="checkbox" id="ig-videos" checked> include videos</label>
+          <label class="chk"><input type="checkbox" id="ig-meta" checked> save captions + metadata (.json/.txt)</label>
+          <div class="row">
+            <button class="btn primary" id="ig-dl" disabled>⬇ DOWNLOAD SELECTED</button>
+            <button class="btn danger" id="ig-stop-dl" disabled>■ STOP</button>
+            <button class="btn small" id="ig-open">📂 FOLDER</button>
+          </div>
+          <pre id="ig-log" class="term" style="height:150px"></pre>
+        </div>
+        <p class="warn">⚠ Only download content you have the right to keep: your own account, or public material for legitimate research or archiving. Respect people's privacy and Instagram's terms.</p>
+      </div>
+      <div class="col wide">
+        <div class="box">
+          <div class="box-title">GALLERY // PREVIEW <span class="muted" id="ig-gal-info"></span></div>
+          <div class="row" style="margin-top:0">
+            <button class="btn small" id="ig-all">SELECT ALL</button>
+            <button class="btn small" id="ig-none">NONE</button>
+            <button class="btn small" id="ig-new">NOT YET DOWNLOADED</button>
+            <label class="chk small" style="margin:0 0 0 auto"><input type="checkbox" id="ig-hide-dl"> hide downloaded</label>
+          </div>
+          <div id="ig-grid" class="ig-grid"><div class="muted">preview a profile to see its posts here. Nothing is saved until you download.</div></div>
+          <div class="row"><button class="btn hidden" id="ig-more">LOAD MORE ▾</button>
+            <button class="btn danger hidden" id="ig-stop-more">■ STOP</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="ig-lightbox" class="modal hidden">
+    <div class="modal-box box ig-lb">
+      <div class="box-title">POST // <span id="ig-lb-title"></span></div>
+      <div class="ig-lb-grid">
+        <div class="ig-lb-media">
+          <button class="btn small ig-nav" id="ig-prev">◀</button>
+          <div id="ig-lb-view"></div>
+          <button class="btn small ig-nav" id="ig-next">▶</button>
+          <div id="ig-lb-pages" class="muted small"></div>
+        </div>
+        <div class="ig-lb-side">
+          <div id="ig-lb-meta" class="muted small"></div>
+          <div id="ig-lb-caption" class="ig-caption"></div>
+          <div class="row">
+            <button class="btn primary" id="ig-lb-sel">☐ SELECT</button>
+            <a class="btn" id="ig-lb-link" target="_blank" rel="noopener">OPEN ON INSTAGRAM ↗</a>
+            <button class="btn" id="ig-lb-close">CLOSE</button>
+          </div>
+          <div class="muted small">← → keys: previous / next post · space: select</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== SETTINGS ============================== -->
+  <section id="tab-settings" class="panel">
+    <div class="grid three">
+      <div class="box">
+        <div class="box-title">COMPUTE</div>
+        <label>Device <select data-k="device"><option>auto</option><option>cuda</option><option>cpu</option></select></label>
+        <label class="chk"><input type="checkbox" data-k="fp16"> FP16 half precision (StreetCLIP, GPU)</label>
+        <label class="chk"><input type="checkbox" data-k="free_vram_before_vlm"> Unload CLIP models before Vision-LLM</label>
+        <label>VLM keep-alive <input class="input" data-k="vlm_keep_alive" placeholder="0 = unload now, 5m, -1 = forever"></label>
+      </div>
+      <div class="box">
+        <div class="box-title">ENGINES</div>
+        <label>GeoCLIP top-K <input type="number" min="1" max="50" class="input" data-k="geoclip_top_k"></label>
+        <label>StreetCLIP countries shown <input type="number" min="1" max="20" class="input" data-k="streetclip_countries"></label>
+        <label>StreetCLIP cities shown <input type="number" min="1" max="20" class="input" data-k="streetclip_cities"></label>
+        <label>StreetCLIP city pool (largest N) <input type="number" min="10" max="2000" class="input" data-k="streetclip_city_pool"></label>
+      </div>
+      <div class="box">
+        <div class="box-title">OCR // SIGN READER</div>
+        <div class="muted small">Script packs to read (each adds ~1-2 s per scan). English is always included.</div>
+        <div class="packs" id="packs"></div>
+        <input type="hidden" data-k="ocr_packs">
+        <label>Minimum text confidence (0-1) <input type="number" step="0.05" min="0" max="1" class="input" data-k="ocr_min_conf"></label>
+      </div>
+      <div class="box">
+        <div class="box-title">EXIF // EXIFTOOL</div>
+        <label class="chk"><input type="checkbox" data-k="exiftool"> Use ExifTool for deep metadata (falls back to basic reader if off or missing)</label>
+        <div class="muted small" id="exiftool-ver">checking…</div>
+      </div>
+      <div class="box">
+        <div class="box-title">CONSENSUS</div>
+        <label>Cluster radius σ (km): how close guesses must be to agree <input type="number" min="1" max="1000" class="input" data-k="consensus_sigma_km"></label>
+        <label>GeoCLIP weight <input type="number" step="0.1" min="0" max="5" class="input" data-k="w_geoclip"></label>
+        <label>StreetCLIP weight <input type="number" step="0.1" min="0" max="5" class="input" data-k="w_streetclip"></label>
+        <label>Vision-LLM weight <input type="number" step="0.1" min="0" max="5" class="input" data-k="w_vlm"></label>
+        <label>GeoSeer weight <input type="number" step="0.1" min="0" max="5" class="input" data-k="w_geoseer"></label>
+        <label>OCR weight <input type="number" step="0.1" min="0" max="5" class="input" data-k="w_ocr"></label>
+        <label>Zoomed region weight (vs full image = 1) <input type="number" step="0.1" min="0" max="2" class="input" data-k="region_weight"></label>
+      </div>
+      <div class="box">
+        <div class="box-title">VISION-LLM</div>
+        <label class="chk"><input type="checkbox" data-k="vlm_enabled"> Enabled</label>
+        <label>Model <input class="input" data-k="vlm_model" list="ollama-models"></label>
+        <datalist id="ollama-models"></datalist>
+        <label>Ollama URL <input class="input" data-k="ollama_url"></label>
+        <label>Prompt <textarea class="input" rows="6" data-k="vlm_prompt"></textarea></label>
+      </div>
+      <div class="box">
+        <div class="box-title">INTERFACE</div>
+        <label>Accent <select data-k="accent"><option>cyan</option><option>magenta</option><option>green</option><option>amber</option></select></label>
+        <label class="chk"><input type="checkbox" data-k="scanlines"> CRT scanlines</label>
+        <label class="chk"><input type="checkbox" data-k="glitch"> Glitch effects</label>
+        <label class="chk"><input type="checkbox" data-k="boot_sequence"> Boot sequence on startup (once per browser session)</label>
+        <label class="chk"><input type="checkbox" data-k="sfx_enabled"> Sound effects (synthesized, no files)</label>
+        <label>Volume <input type="range" min="0" max="1" step="0.05" data-k="sfx_volume" style="width:100%"></label>
+        <div class="row"><button class="btn small" id="sfx-test">▶ TEST SOUNDS</button><button class="btn small" id="boot-test">▶ REPLAY BOOT</button></div>
+        <label class="chk"><input type="checkbox" data-k="map_enabled"> Show map (tiles load from the internet)</label>
+        <label>Instagram download folder <input class="input" data-k="insta_dir"></label>
+        <label>Map style <select data-k="map_style"><option value="dark">dark (Esri)</option><option value="neon">neon (OSM, recolored)</option><option value="satellite">satellite (Esri)</option><option value="street">street (OSM)</option></select></label>
+      </div>
+      <div class="box">
+        <div class="box-title">ADVANCED OSINT</div>
+        <label class="chk"><input type="checkbox" id="adv-toggle" data-k="advanced_osint"> Enable tools that can profile a person</label>
+        <div class="muted small">Adds the <b>GHunt</b> Google-account lookup in OSINT. Off by default. Use it only on
+          yourself, with consent, or under an authorised engagement.</div>
+      </div>
+      <div class="box keys-box">
+        <div class="box-title">API KEYS</div>
+        <div class="muted small">Optional. Keys are stored in ~/.config/ghostgrid/keys.json (owner-only, chmod 600), never shown in full and never sent to the browser.</div>
+        <div id="keys"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">SYSTEM</div>
+        <div class="row"><button class="btn primary" id="save">SAVE</button><button class="btn" id="reset">RESET DEFAULTS</button></div>
+        <div id="save-msg" class="muted"></div>
+        <pre id="sysinfo" class="term"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== CASES ============================== -->
+  <section id="tab-cases" class="panel">
+    <div class="box">
+      <div class="box-title">CASE FILES <span class="muted small" id="cases-dir"></span></div>
+      <div class="row">
+        <input class="input" id="cases-q" placeholder="search titles, places, notes…" style="flex:1;min-width:220px">
+        <button class="btn primary" id="cases-new">＋ NEW CASE</button>
+        <button class="btn" id="cases-folder">📂 OPEN FOLDER</button>
+        <button class="btn" id="cases-refresh">⟳ REFRESH</button>
+      </div>
+      <div class="muted small" style="margin-top:6px">Cases are saved locally (images + every result + notes). Deleted cases go to a .trash folder inside the cases folder.</div>
+    </div>
+    <div id="cases-grid" class="cases-grid"></div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="tab-about" class="panel">
+    <div class="box readme">
+      <div class="box-title">README.TXT</div>
+      <p><b>GHOSTGRID</b> runs every model on this machine. Images are never uploaded, except by the optional <b>GEOSEER</b> engine, which is off unless you add a key and tick it.</p>
+      <h3>LOCATE // where was this taken?</h3>
+      <ul>
+        <li><b>EXIF (ExifTool)</b> reads every metadata tag: exact GPS with accuracy, the direction the camera faced (drawn as a cone on the map), true capture time, device and editing software. Exact when present, but social sites strip it.</li>
+        <li><b>OCR</b> reads signs and text and pulls clues from them: phone country codes, web domains, currency, writing system, language and place names.</li>
+        <li><b>GEOCLIP</b> (NeurIPS 2023) estimates GPS coordinates straight from the pixels. Good at region level.</li>
+        <li><b>STREETCLIP</b> ranks every country, then the largest cities of the winner. Good at country/city level.</li>
+        <li><b>VISION-LLM</b> (Qwen2.5-VL via Ollama) reads plates, architecture and vegetation and explains its reasoning.</li>
+        <li><b>CONSENSUS</b> fuses every engine: where they agree, confidence rises.</li>
+        <li><b>REGIONS</b>: drag a box around a sign or building to zoom, enhance and scan just that part.</li>
+        <li><b>VIDEO</b>: drop a video and the sharpest, most varied frames are picked for you.</li>
+        <li><b>GEOSEER</b> (optional, cloud) sends the image to geoseer.com, using your plan's quota. Off unless you tick it.</li>
+      </ul>
+      <h3>VERIFY // is the answer right, and is the photo real?</h3>
+      <ul>
+        <li><b>STREET-LEVEL VERIFY</b>: click any result for real Mapillary street photos near it. <b>◎ STREET MATCH ALL PINS</b> ranks every pin by how much its street photos look like your image. <b>⇄ COMPARE</b> puts them side by side.</li>
+        <li><b>FORENSICS</b>: error-level analysis, cloned-region detection, JPEG analysis and traces of AI generators or editors (C2PA, Stable Diffusion, Photoshop…). An optional AI-image classifier is a weak extra signal. No finding means "nothing detected", not "authentic".</li>
+        <li><b>SUN &amp; WEATHER</b> tab: draw an object and its shadow, set the photo time, and every candidate is checked against real solar geometry. The <b>weather check</b> pulls historical weather for each candidate at that hour (Open-Meteo) and flags places where the sky, rain or snow can't match the photo.</li>
+      </ul>
+      <h3>INVESTIGATE // keep it together</h3>
+      <ul>
+        <li><b>CASE FILES</b> save the whole investigation to <i>~/GHOSTGRID/cases</i>: images, results, regions, consensus, sun and weather checks, forensics, markers and notes. <b>TIMELINE</b> lines up every timestamp in a case; <b>REPORT</b> builds a shareable page you can print or save as PDF.</li>
+        <li><b>METADATA TOOLS</b>: sweep hundreds of photos and videos into one filterable table with map pins, or scrub metadata from copies before you share them.</li>
+      </ul>
+      <h3>DUEL // you vs the AI</h3>
+      <ul>
+        <li>Five street photos, 60 seconds each: pin where each was taken and beat the AI. <b>EASY</b> uses famous cities, <b>HARD</b> the whole world, <b>LOCAL</b> the area around a home spot you choose. The AI combines GeoCLIP, StreetCLIP and the vision model, like a SCAN; in LOCAL it scores spots around your home with GeoCLIP. Needs the full install and a free Mapillary token.</li>
+      </ul>
+      <h3>OSINT</h3>
+      <ul>
+        <li><b>ARSENAL</b>: one-click install and run of Sherlock, Maigret, holehe, theHarvester, dnstwist and more. Reports are saved in <i>~/GHOSTGRID/osint</i>.</li>
+        <li><b>HUNTER.IO</b>: company email patterns and verification. <b>NET INTEL</b>: offline phone-number parsing and IP lookups.</li>
+        <li><b>INSTAGRAM</b> tab: preview a public profile's posts and download only the ones you pick.</li>
+      </ul>
+      <h3>ADVANCED OSINT // off by default</h3>
+      <ul>
+        <li>Switched on in SETTINGS. <b>GHUNT</b> looks up a Google account from an email. Use it only on yourself, with consent, or under an authorised engagement.</li>
+      </ul>
+      <h3>INSTALL MODES</h3>
+      <ul>
+        <li><b>Full</b> runs every engine on your NVIDIA GPU (~8 GB of libraries). <b>Lite</b> skips the AI models (~1.3 GB, any PC): GEOCLIP, STREETCLIP, OCR, street match and the AI detector are off, everything else works. Switch with <code>ghostgrid --setup --lite</code> or <code>--full</code>.</li>
+      </ul>
+      <p>Tips: crop out borders and UI overlays; feed several frames of the same place; treat every result as a lead to verify, not an answer.</p>
+      <p>Map tiles (Esri / OpenStreetMap), Mapillary, Open-Meteo and the OSINT tools use the internet; the image engines don't. Disable the map in SETTINGS for fully offline scanning.</p>
+      <div class="support-box">
+        <b>GHOSTGRID is free and always will be.</b> If it helped you, you can
+        <a href="https://ko-fi.com/metalmike17">leave a tip on Ko-fi</a> &#9749; &mdash; it funds development time and keeps the updates coming.
+        Stars and bug reports help just as much. Thank you.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/ghunt.js"></script>
+<script src="/static/duel.js"></script>
+</body>
+</html>
